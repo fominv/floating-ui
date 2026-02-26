@@ -1,5 +1,11 @@
 # @floating-ui/react-dom
 
+## 2.1.8
+
+### Patch Changes
+
+- Update dependencies: `@floating-ui/dom@1.7.6`
+
 ## 2.1.7
 
 ### Patch Changes

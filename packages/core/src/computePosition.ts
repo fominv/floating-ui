@@ -22,6 +22,10 @@ export const computePosition: ComputePosition = async (
   } = config;
 
   const validMiddleware = middleware.filter(Boolean) as Middleware[];
+
+  const platformWithDetectOverflow = platform.detectOverflow
+    ? platform
+    : {...platform, detectOverflow};
   const rtl = await platform.isRTL?.(floating);
 
   let rects = await platform.getElementRects({reference, floating, strategy});
@@ -46,10 +50,7 @@ export const computePosition: ComputePosition = async (
       strategy,
       middlewareData,
       rects,
-      platform: {
-        ...platform,
-        detectOverflow: platform.detectOverflow ?? detectOverflow,
-      },
+      platform: platformWithDetectOverflow,
       elements: {reference, floating},
     });
 

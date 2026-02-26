@@ -61,20 +61,18 @@ export function isShadowRoot(value: unknown): value is ShadowRoot {
   );
 }
 
-const invalidOverflowDisplayValues = new Set(['inline', 'contents']);
-
 export function isOverflowElement(element: Element): boolean {
   const {overflow, overflowX, overflowY, display} = getComputedStyle(element);
   return (
     /auto|scroll|overlay|hidden|clip/.test(overflow + overflowY + overflowX) &&
-    !invalidOverflowDisplayValues.has(display)
+    display !== 'inline' &&
+    display !== 'contents'
   );
 }
 
-const tableElements = new Set(['table', 'td', 'th']);
-
 export function isTableElement(element: Element): boolean {
-  return tableElements.has(getNodeName(element));
+  const nodeName = getNodeName(element);
+  return nodeName === 'table' || nodeName === 'td' || nodeName === 'th';
 }
 
 const topLayerSelectors = [':popover-open', ':modal'];
@@ -118,12 +116,14 @@ export function isContainingBlock(
 
   // https://developer.mozilla.org/en-US/docs/Web/CSS/Containing_block#identifying_the_containing_block
   // https://drafts.csswg.org/css-transforms-2/#individual-transforms
+  for (let i = 0; i < transformProperties.length; i++) {
+    const value = css[transformProperties[i] as keyof CSSStyleDeclaration];
+    if (value && value !== 'none') {
+      return true;
+    }
+  }
+
   return (
-    transformProperties.some((value) =>
-      css[value as keyof CSSStyleDeclaration]
-        ? css[value as keyof CSSStyleDeclaration] !== 'none'
-        : false,
-    ) ||
     (css.containerType ? css.containerType !== 'normal' : false) ||
     (!webkit && (css.backdropFilter ? css.backdropFilter !== 'none' : false)) ||
     (!webkit && (css.filter ? css.filter !== 'none' : false)) ||
@@ -153,10 +153,9 @@ export function isWebKit(): boolean {
   return CSS.supports('-webkit-backdrop-filter', 'none');
 }
 
-const lastTraversableNodeNames = new Set(['html', 'body', '#document']);
-
 export function isLastTraversableNode(node: Node): boolean {
-  return lastTraversableNodeNames.has(getNodeName(node));
+  const nodeName = getNodeName(node);
+  return nodeName === 'html' || nodeName === 'body' || nodeName === '#document';
 }
 
 export function getComputedStyle(element: Element): CSSStyleDeclaration {
